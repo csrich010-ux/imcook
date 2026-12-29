@@ -1,7 +1,8 @@
 // コマを数個の Blender に分けて描く
 const std = @import("std");
 const sys = @import("sys.zig");
-const f = @import("film.zig");
+const film = @import("episode").film;
+const name = @import("options").episode;
 const setup = @import("setup.zig");
 const Io = std.Io;
 const say = sys.say;
@@ -12,7 +13,7 @@ pub const quick_step = 4;
 const Job = struct { scene: []const u8, frames: []const u32 };
 
 pub fn folder(quick: bool) []const u8 {
-    return if (quick) "out/quick" else "out/frames";
+    return if (quick) "out/" ++ name ++ "/quick" else "out/" ++ name ++ "/frames";
 }
 
 pub fn run(c: sys.Ctx, opt: Options) !void {
@@ -39,7 +40,7 @@ pub fn run(c: sys.Ctx, opt: Options) !void {
     }
     const left = (try missing(c, dir, opt)).len;
     if (left > 0) {
-        say("{d} コマ描けませんでした。out/log を見てください", .{left});
+        say("{d} コマ描けませんでした。out/" ++ name ++ "/log を見てください", .{left});
         return error.FramesMissing;
     }
     say("コマが揃いました（{d:.0} 秒）", .{c.seconds() - start});
@@ -71,7 +72,7 @@ const Queue = struct {
         const c = q.c;
         var list: std.ArrayList(u8) = .empty;
         for (j.frames, 0..) |n, i| try list.print(c.a, "{s}{d}", .{ if (i == 0) "" else ",", n });
-        const scene = c.fmt("scenes/{s}.blend", .{j.scene});
+        const scene = c.fmt("episodes/" ++ name ++ "/scenes/{s}.blend", .{j.scene});
         const out = c.fmt("{s}/######", .{q.dir});
 
         var argv: std.ArrayList([]const u8) = .empty;
@@ -80,8 +81,8 @@ const Queue = struct {
         if (q.quick) try argv.appendSlice(c.a, &.{ "--python-expr", "import bpy; s = bpy.context.scene; s.render.resolution_percentage = 40; s.cycles.samples = 12" });
         try argv.appendSlice(c.a, &.{ "-f", list.items, "--", "--cycles-device", q.device });
 
-        try c.mkdir("out/log");
-        const log = try Io.Dir.cwd().createFile(c.io, c.fmt("out/log/{s}-{d}.txt", .{ j.scene, j.frames[0] }), .{});
+        try c.mkdir("out/" ++ name ++ "/log");
+        const log = try Io.Dir.cwd().createFile(c.io, c.fmt("out/" ++ name ++ "/log/{s}-{d}.txt", .{ j.scene, j.frames[0] }), .{});
         defer log.close(c.io);
         var child = try std.process.spawn(c.io, .{ .argv = argv.items, .stdin = .ignore, .stdout = .{ .file = log }, .stderr = .{ .file = log } });
         if (!(try child.wait(c.io)).success()) return error.BlenderFailed;
@@ -90,7 +91,7 @@ const Queue = struct {
 
 fn missing(c: sys.Ctx, dir: []const u8, opt: Options) ![]const Job {
     var jobs: std.ArrayList(Job) = .empty;
-    for (f.film.shots) |s| {
+    for (film.shots) |s| {
         if (opt.scene) |only| if (!std.mem.eql(u8, only, s.scene)) continue;
         var list: std.ArrayList(u32) = .empty;
         var n = s.from;

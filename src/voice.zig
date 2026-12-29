@@ -2,8 +2,9 @@
 // 無音のところで行に割り、行の中は読みがなの拍数で割る。早さは必要なぶんしか変えない。
 const std = @import("std");
 const sys = @import("sys.zig");
-const f = @import("film.zig");
-const rate = @import("synth.zig").rate;
+const film = @import("episode").film;
+const Line = @import("imcook").Film.Line;
+const rate = @import("imcook").synth.rate;
 const say = sys.say;
 
 const hop = rate / 100; // 10 ms
@@ -36,7 +37,7 @@ pub fn fit(c: sys.Ctx, path: []const u8) ![]f32 {
     while (env[last - 1] <= quiet) last -= 1;
 
     const gaps = try silences(c.a, env[0..last], first, quiet);
-    const lines = f.film.lines;
+    const lines = film.lines;
     const rows: usize = lines[lines.len - 1].row + 1;
     if (gaps.len < rows - 1) return error.NotEnoughPauses;
     const by_size = try c.a.dupe(Gap, gaps);
@@ -49,7 +50,7 @@ pub fn fit(c: sys.Ctx, path: []const u8) ![]f32 {
     }
     std.mem.sort(Gap, between, {}, Gap.earlier);
 
-    const out = try c.a.alloc(f32, @intFromFloat(f.film.seconds * rate));
+    const out = try c.a.alloc(f32, @intFromFloat(film.seconds * rate));
     @memset(out, 0);
     var k: usize = 0;
     for (0..rows) |r| {
@@ -66,7 +67,7 @@ pub fn fit(c: sys.Ctx, path: []const u8) ![]f32 {
             const tail: f64 = if (j == cuts.len or cuts[j].size() > 0) 0.05 else 0;
             const s0: usize = @intFromFloat(@max(0, seconds(a) - lead) * rate);
             const s1: usize = @min(pcm.len, @as(usize, @intFromFloat((seconds(b) + tail) * rate)));
-            const next = if (k + j + 1 < lines.len) lines[k + j + 1].at else f.film.seconds;
+            const next = if (k + j + 1 < lines.len) lines[k + j + 1].at else film.seconds;
             const need = @as(f64, @floatFromInt(s1 - s0)) / rate / (next - line.at - 0.03);
             const speed = @max(base_tempo, need);
             if (speed > 1.4) say("早口になります（{d:.2} 倍）: {s}", .{ speed, line.text });
@@ -118,7 +119,7 @@ fn silences(a: std.mem.Allocator, env: []const f32, first: usize, quiet: f32) ![
 }
 
 /// 1 行を文の数に割る。近くに息つぎがあればそこで、無ければいちばん静かなところで。
-fn split(a: std.mem.Allocator, env: []const f32, gaps: []const Gap, from: usize, to: usize, lines: []const f.Line) ![]Gap {
+fn split(a: std.mem.Allocator, env: []const f32, gaps: []const Gap, from: usize, to: usize, lines: []const Line) ![]Gap {
     const cuts = try a.alloc(Gap, lines.len - 1);
     var total: f64 = 0;
     for (lines) |l| total += mora(l.kana);

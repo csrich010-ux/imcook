@@ -2,11 +2,12 @@ const std = @import("std");
 const sys = @import("sys.zig");
 const setup = @import("setup.zig");
 const render = @import("render.zig");
+const name = @import("options").episode;
 const movie = @import("movie.zig");
 const say = sys.say;
 
 const usage =
-    \\使い方: osechi <コマンド> [オプション]
+    \\使い方: ./start.sh <話> <コマンド> [オプション]
     \\
     \\  setup     Blender と必要なライブラリを入れる
     \\  render    コマを描く（途中で止めても続きから）
@@ -15,7 +16,7 @@ const usage =
     \\
     \\  --quick     下見用。小さく粗く、4 コマに 1 枚だけ描く
     \\  --procs N   Blender を同時にいくつ動かすか（省略時は VRAM で決める）
-    \\  --scene S   そのシーンだけ描く（pov room line paper four dawn）
+    \\  --scene S   そのシーンだけ描く（scenes/ のファイル名）
     \\
 ;
 
@@ -23,6 +24,8 @@ pub fn main(init: std.process.Init) !void {
     const c: sys.Ctx = .{ .io = init.io, .a = init.arena.allocator(), .env = init.environ_map };
     const args = try init.minimal.args.toSlice(c.a);
     if (args.len < 2) return say("{s}", .{usage});
+    comptime @import("episode").film.check();
+    say("話: {s}", .{name});
 
     var opt: render.Options = .{};
     var i: usize = 2;
@@ -47,9 +50,7 @@ pub fn main(init: std.process.Init) !void {
 }
 
 test {
-    _ = @import("film.zig");
     _ = @import("render.zig");
     _ = @import("voice.zig");
-    _ = @import("synth.zig");
     _ = @import("text.zig");
 }

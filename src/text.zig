@@ -1,8 +1,7 @@
-// 題字、段の札、字幕（ASS 形式）
+// 題字、左上の札、字幕（ASS 形式）
 const std = @import("std");
 const sys = @import("sys.zig");
-const f = @import("film.zig");
-const cue = f.cue;
+const film = @import("episode").film;
 
 // ショートの画面では右端にボタン、下に説明文が重なる。字幕はそこを避けた位置に置く。
 const caption_x = 470;
@@ -28,7 +27,7 @@ fn style(c: sys.Ctx, name: []const u8, px: u32, color: []const u8, outline: u32)
 }
 
 pub fn build(c: sys.Ctx) ![]const u8 {
-    const lines = f.film.lines;
+    const lines = film.lines;
     var o: std.ArrayList(u8) = .empty;
     try o.appendSlice(c.a, header);
     for ([_][]const u8{
@@ -36,36 +35,28 @@ pub fn build(c: sys.Ctx) ![]const u8 {
         style(c, "Accent", 84, yellow, 11),
         style(c, "Caption", 68, white, 9),
         style(c, "Hot", 68, yellow, 9),
-        style(c, "Dimension", 124, yellow, 13),
+        style(c, "Big", 124, yellow, 13),
         style(c, "Badge", 52, white, 8),
     }) |s| try o.appendSlice(c.a, s);
     try o.appendSlice(c.a, "\n[Events]\nFormat: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text\n");
 
-    const first = cue(1, 0);
-    for (f.film.hook, [_][]const u8{ "Title", "Accent" }, [_]u32{ 262, 404 }) |s, st, y| {
+    const first = film.cue(1, 0);
+    for (film.hook, [_][]const u8{ "Title", "Accent" }, [_]u32{ 262, 404 }) |s, st, y| {
         try event(c, &o, 3, 0, first, st, c.fmt("\\pos(540,{d})\\fs{d}\\fad(0,140)", .{ y, size(s, 84, 930) }), s);
     }
     for (lines, 0..) |l, i| {
-        const end = if (i + 1 < lines.len) lines[i + 1].at else f.film.seconds;
+        const end = if (i + 1 < lines.len) lines[i + 1].at else film.seconds;
         const pop = if (i == 0) "" else "\\fscx108\\fscy108\\t(0,110,\\fscx100\\fscy100)";
         const tag = c.fmt("\\pos({d},{d})\\fs{d}{s}", .{ caption_x, caption_y, size(l.text, 68, 790), pop });
         try event(c, &o, 4, if (i == 0) 0 else l.at, end, if (l.hot) "Hot" else "Caption", tag, l.text);
     }
 
-    const Tier = struct { n: []const u8, open: f64, reveal: ?f64, end: f64 };
-    for ([_]Tier{
-        .{ .n = "一", .open = first, .reveal = cue(1, 1), .end = cue(2, 0) },
-        .{ .n = "二", .open = cue(2, 0), .reveal = cue(2, 1), .end = cue(3, 0) },
-        .{ .n = "三", .open = cue(3, 0), .reveal = cue(3, 1), .end = cue(4, 0) },
-        .{ .n = "四", .open = cue(4, 0), .reveal = cue(4, 1), .end = cue(5, 0) },
-        .{ .n = "五", .open = cue(6, 0), .reveal = null, .end = cue(7, 1) },
-    }) |t| {
-        const badge = "\\pos(215,240)\\fad(80,0)";
-        try event(c, &o, 2, t.open, t.reveal orelse t.end, "Badge", badge, c.fmt("{s}段目", .{t.n}));
-        const at = t.reveal orelse continue;
-        const big = "\\pos(470,330)\\fscx40\\fscy40\\t(0,90,\\fscx116\\fscy116)\\t(90,160,\\fscx100\\fscy100)\\fad(0,120)";
-        try event(c, &o, 5, at, @min(t.end, at + 0.8), "Dimension", big, c.fmt("{s}次元", .{t.n}));
-        if (t.end > at + 0.85) try event(c, &o, 2, at + 0.8, t.end, "Badge", badge, c.fmt("{s}次元", .{t.n}));
+    for (film.labels) |l| {
+        if (l.big) {
+            try event(c, &o, 5, l.from, l.to, "Big", "\\pos(470,330)\\fscx40\\fscy40\\t(0,90,\\fscx116\\fscy116)\\t(90,160,\\fscx100\\fscy100)\\fad(0,120)", l.text);
+        } else {
+            try event(c, &o, 2, l.from, l.to, "Badge", "\\pos(215,240)\\fad(80,0)", l.text);
+        }
     }
     return o.items;
 }
