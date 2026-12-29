@@ -1,0 +1,9 @@
+.zig-cache/
+zig-out/
+tools/
+out/
+.env*
+*.key
+*.pem
+*credentials*.json
+*.blend1

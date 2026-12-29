@@ -1,0 +1,43 @@
+// 台本。字幕の文、読み、出る時刻（秒）はここだけ直せば変わります。
+.{
+    .seconds = 25.5,
+    .hook = .{ "おせちを限界まで", "開ける方法" },
+
+    // どのコマをどのシーンで描くか（両端を含む）
+    .shots = .{
+        .{ .scene = "pov", .from = 1, .to = 23 },
+        .{ .scene = "room", .from = 24, .to = 71 },
+        .{ .scene = "line", .from = 72, .to = 103 },
+        .{ .scene = "room", .from = 104, .to = 122 },
+        .{ .scene = "paper", .from = 123, .to = 157 },
+        .{ .scene = "room", .from = 158, .to = 265 },
+        .{ .scene = "four", .from = 266, .to = 366 },
+        .{ .scene = "room", .from = 367, .to = 481 },
+        .{ .scene = "dawn", .from = 482, .to = 597 },
+        .{ .scene = "pov", .from = 598, .to = 612 },
+    },
+
+    // row が同じものは、ひと息で読む 1 行
+    .lines = .{
+        .{ .row = 0, .at = 0.06, .text = "おせちを", .kana = "おせちを" },
+        .{ .row = 0, .at = 0.75, .text = "限界まで開けます", .kana = "げんかいまであけます" },
+        .{ .row = 1, .at = 2.2, .text = "一段目は", .kana = "いちだんめは" },
+        .{ .row = 1, .at = 3.0, .text = "一次元でした", .kana = "いちじげんでした", .hot = true },
+        .{ .row = 2, .at = 4.35, .text = "二段目は", .kana = "にだんめは" },
+        .{ .row = 2, .at = 5.15, .text = "二次元でした", .kana = "にじげんでした", .hot = true },
+        .{ .row = 3, .at = 6.6, .text = "三段目は", .kana = "さんだんめは" },
+        .{ .row = 3, .at = 7.4, .text = "ふつうの三次元なので", .kana = "ふつうのさんじげんなので", .hot = true },
+        .{ .row = 3, .at = 8.9, .text = "食べます", .kana = "たべます", .hot = true },
+        .{ .row = 4, .at = 10.3, .text = "四段目は", .kana = "よんだんめは" },
+        .{ .row = 4, .at = 11.1, .text = "四次元でした", .kana = "よじげんでした", .hot = true },
+        .{ .row = 5, .at = 12.6, .text = "昨日の自分が", .kana = "きのうのじぶんが", .hot = true },
+        .{ .row = 5, .at = 13.6, .text = "全部食べていました", .kana = "ぜんぶたべていました" },
+        .{ .row = 6, .at = 15.3, .text = "五段目は", .kana = "ごだんめは" },
+        .{ .row = 6, .at = 16.1, .text = "空っぽでした", .kana = "からっぽでした", .hot = true },
+        .{ .row = 7, .at = 17.6, .text = "福を入れる段なので", .kana = "ふくをいれるだんなので" },
+        .{ .row = 7, .at = 19.0, .text = "入ってみると", .kana = "はいってみると" },
+        .{ .row = 8, .at = 20.1, .text = "初日の出でした", .kana = "はつひのででした", .hot = true },
+        .{ .row = 9, .at = 22.4, .text = "開けまして", .kana = "あけまして" },
+        .{ .row = 9, .at = 23.3, .text = "おめでとうございます", .kana = "おめでとうございます", .hot = true },
+    },
+}
