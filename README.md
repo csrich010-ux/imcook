@@ -26,6 +26,7 @@
 | 19 | [夢に出る天ぷらの揚げ方](https://github.com/csrich010-ux/imcook/releases/download/videos/EP19_tempura.mp4) | |
 | 20 | [お餅を限界まで伸ばす方法](https://github.com/csrich010-ux/imcook/releases/download/videos/EP20_mochi.mp4) | |
 | 21 | [ピザ生地を限界まで回す方法](https://github.com/csrich010-ux/imcook/releases/download/videos/EP21_pizza.mp4) | |
+| 22 | [おにぎりを絶対に転がさない方法](https://github.com/csrich010-ux/imcook/releases/download/videos/EP22_onigiri.mp4) | |
 
 ## 使い方
 
