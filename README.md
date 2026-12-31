@@ -18,12 +18,14 @@
 
 | | 題名 | |
 |---|---|---|
-| 14 | [年越しそばを1本も切らさず食べる方法](https://github.com/csrich010-ux/imcook/releases/download/videos/EP14_toshikoshi-soba.mp4) | |
+| 14 | [年越しそばを1本も切らさず食べる方法](https://github.com/csrich010-ux/imcook/releases/download/videos/EP14_toshikoshi-soba.mp4) | [YouTube](https://www.youtube.com/shorts/4_m_HL8zb_Y) |
 | 15 | [プリンを限界まで大きくする方法](https://github.com/csrich010-ux/imcook/releases/download/videos/EP15_purin.mp4) | [YouTube](https://www.youtube.com/shorts/urT8vt1w4Vo) |
 | 16 | [回転寿司を限界まで速くする方法](https://github.com/csrich010-ux/imcook/releases/download/videos/EP16_kaiten-sushi.mp4) | [YouTube](https://www.youtube.com/shorts/tyvj7q9bp2Q) |
 | 17 | [たこ焼きを限界まで増やす方法](https://github.com/csrich010-ux/imcook/releases/download/videos/EP17_takoyaki.mp4) | [YouTube](https://www.youtube.com/shorts/NsT4IVFW1fE) |
 | 18 | [おせちを限界まで開ける方法](https://github.com/csrich010-ux/imcook/releases/download/videos/EP18_osechi.mp4) | |
 | 19 | [夢に出る天ぷらの揚げ方](https://github.com/csrich010-ux/imcook/releases/download/videos/EP19_tempura.mp4) | |
+| 20 | [お餅を限界まで伸ばす方法](https://github.com/csrich010-ux/imcook/releases/download/videos/EP20_mochi.mp4) | |
+| 21 | [ピザ生地を限界まで回す方法](https://github.com/csrich010-ux/imcook/releases/download/videos/EP21_pizza.mp4) | |
 
 ## 使い方
 
