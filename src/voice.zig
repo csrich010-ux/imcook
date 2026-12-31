@@ -162,6 +162,7 @@ fn mora(kana: []const u8) f64 {
 }
 
 pub fn decode(c: sys.Ctx, path: []const u8, channels: u8) ![]f32 {
+    if (std.mem.endsWith(u8, path, ".f32")) return floats(c, path);
     return convert(c, &.{ "-i", path }, &.{ "-ac", c.fmt("{d}", .{channels}) });
 }
 
@@ -175,7 +176,11 @@ fn convert(c: sys.Ctx, input: []const []const u8, extra: []const []const u8) ![]
     const tmp = "out/tmp.f32";
     const argv = try std.mem.concat(c.a, []const u8, &.{ &.{ "ffmpeg", "-v", "error", "-y" }, input, extra, &.{ "-ar", "48000", "-f", "f32le", tmp } });
     try c.run(argv);
-    const bytes = try c.read(tmp);
+    return floats(c, tmp);
+}
+
+fn floats(c: sys.Ctx, path: []const u8) ![]f32 {
+    const bytes = try c.read(path);
     const y = try c.a.alloc(f32, bytes.len / 4);
     @memcpy(std.mem.sliceAsBytes(y), bytes[0 .. y.len * 4]);
     return y;

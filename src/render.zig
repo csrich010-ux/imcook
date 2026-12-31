@@ -17,6 +17,13 @@ pub fn folder(quick: bool) []const u8 {
 }
 
 pub fn run(c: sys.Ctx, opt: Options) !void {
+    for (film.shots) |s| {
+        const p = c.fmt("episodes/" ++ name ++ "/scenes/{s}.blend", .{s.scene});
+        if (!c.exists(p)) {
+            say("シーンがありません: {s}", .{p});
+            return error.SceneMissing;
+        }
+    }
     const dir = folder(opt.quick);
     try c.mkdir(dir);
     const vram = gpuMemory(c);

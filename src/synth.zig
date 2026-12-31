@@ -160,6 +160,115 @@ pub const Synth = struct {
         return y;
     }
 
+    /// 丸くて重いものが転がる音。1 回転ごとに 1 拍。turns は 1 秒の回転数で、a から b へ変わる
+    pub fn roll(s: *Synth, sec: f64, a: f64, b: f64, lo: f64, hi: f64) Buf {
+        const y = s.band(sec, lo, hi);
+        const grit = s.band(sec, 500, 2600);
+        var ph: f64 = 0;
+        for (y, grit, 0..) |*v, g, i| {
+            ph += std.math.pi * a * std.math.pow(f64, b / a, part(i, y)) / rate;
+            v.* = @floatCast((v.* + 0.3 * g) * (0.45 + 0.55 * @abs(@sin(ph))) * @min(1, time(i) * 50));
+        }
+        return y;
+    }
+
+    /// 土をふむ足音
+    pub fn step(s: *Synth) Buf {
+        const y = s.band(0.12, 500, 5200);
+        const low = s.band(0.12, 90, 300);
+        for (y, low, 0..) |*v, w, i| v.* = @floatCast(v.* * @exp(-34 * time(i)) + 0.5 * w * @exp(-26 * time(i)));
+        return y;
+    }
+
+    /// やわらかいものをぽんと置く、たたく
+    pub fn pat(s: *Synth, f0: f64) Buf {
+        const y = s.band(0.16, 150, 2600);
+        var ph: f64 = 0;
+        for (y, 0..) |*v, i| {
+            const t = time(i);
+            ph += tau * f0 * @exp(-8 * t) / rate;
+            v.* = @floatCast(v.* * @exp(-30 * t) + 0.7 * @sin(ph) * @exp(-24 * t));
+        }
+        return y;
+    }
+
+    /// 海苔がぱりっと割れる
+    pub fn crunch(s: *Synth, sec: f64) Buf {
+        const y = s.band(sec, 1800, 11000);
+        for (y, 0..) |*v, i| {
+            const t = time(i);
+            v.* *= @floatCast(@exp(-9 * t) * @as(f64, if (@sin(tau * 43 * t) > 0) 1 else 0));
+        }
+        return y;
+    }
+
+    /// 大きなものがぶつかって崩れる
+    pub fn crash(s: *Synth, sec: f64) Buf {
+        const y = s.band(sec, 32, 600);
+        const top = s.band(sec, 500, 9000);
+        for (y, top, 0..) |*v, w, i| v.* = @floatCast((v.* + 0.5 * w) * @exp(-5 * time(i)));
+        return y;
+    }
+
+    /// 油で揚げる音。細かい泡の上に、ときどき大きくはじける音がのる
+    pub fn sizzle(s: *Synth, sec: f64) Buf {
+        const y = s.band(sec, 2600, 13000);
+        const pops = s.buf(sec);
+        @memset(pops, 0);
+        var i: usize = 0;
+        while (i < pops.len) : (i += 60 + s.prng.random().uintLessThan(usize, 1500)) {
+            const size = std.math.pow(f64, s.prng.random().float(f64), 3);
+            const len = @min(pops.len - i, 260);
+            for (pops[i..][0..len], 0..) |*v, k| v.* += @floatCast(size * s.noise() * @exp(-1100 * time(k)));
+        }
+        filter(pops, .high, 900);
+        normalize(pops);
+        for (y, pops, 0..) |*v, p, k| {
+            const t = time(k);
+            const breath = 0.8 + 0.2 * @sin(tau * 3.1 * t) * @sin(tau * 0.7 * t);
+            v.* = @floatCast((0.35 * v.* * breath + 0.65 * p) * @min(1, t * 60) * @min(1, (sec - t) * 12));
+        }
+        return y;
+    }
+
+    /// 汁がべちゃっと当たる音。pitch が小さいほど大きいしずく
+    pub fn splat(s: *Synth, pitch: f64) Buf {
+        const y = s.band(0.4, 250, 4200);
+        var ph: f64 = 0;
+        for (y, 0..) |*v, i| {
+            const t = time(i);
+            ph += tau * pitch * (70 + 260 * @exp(-45 * t)) / rate;
+            const second = if (t > 0.045) @exp(-32 * (t - 0.045)) else 0;
+            v.* = @floatCast(v.* * (@exp(-42 * t) + 0.5 * second) + 0.8 * @sin(ph) * @exp(-20 * t));
+        }
+        return y;
+    }
+
+    /// 細い穴から勢いよく飛びだす音
+    pub fn squirt(s: *Synth, sec: f64) Buf {
+        const y = s.band(sec, 700, 7000);
+        const low = s.band(sec, 180, 900);
+        for (y, low, 0..) |*v, w, i| {
+            const u = part(i, y);
+            const gurgle = 0.6 + 0.4 * @sin(tau * (34 * time(i) + 1.5 * @sin(tau * 5 * time(i))));
+            v.* = @floatCast((v.* + 0.7 * w * gurgle) * @min(1, time(i) * 160) * std.math.pow(f64, 1 - u, 0.8));
+        }
+        return y;
+    }
+
+    /// 麺をすする音
+    pub fn slurp(s: *Synth, sec: f64) Buf {
+        const y = s.band(sec, 500, 3600);
+        const air = s.band(sec, 3000, 9000);
+        var ph: f64 = 0;
+        for (y, air, 0..) |*v, w, i| {
+            const u = part(i, y);
+            ph += tau * (22 + 26 * u) / rate;
+            v.* = @floatCast((v.* * (0.55 + 0.45 * @sin(ph)) + 0.35 * w) * @min(1, u * 9) * @min(1, (1 - u) * 14) * (0.6 + 0.4 * u));
+        }
+        return y;
+    }
+
     pub fn sparkle(s: *Synth) Buf {
         const y = s.buf(1.2);
         @memset(y, 0);
@@ -243,6 +352,16 @@ test "koto の音程" {
         }
     }
     try std.testing.expectApproxEqAbs(@as(f64, rate) / hz(62), @as(f64, @floatFromInt(best)), 2);
+}
+
+test "sizzle は途切れない" {
+    var arena: std.heap.ArenaAllocator = .init(std.testing.allocator);
+    defer arena.deinit();
+    var s: Synth = .{ .a = arena.allocator() };
+    const y = s.sizzle(1);
+    try std.testing.expect(peak(y) <= 1);
+    var i: usize = 4800;
+    while (i + 4800 < y.len - 4800) : (i += 4800) try std.testing.expect(rms(y[i..][0..4800]) > 0.02);
 }
 
 test "low は高い音を消す" {

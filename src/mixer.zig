@@ -1,6 +1,7 @@
 // 音を時刻に置いていって、声・曲・効果音を 1 本にまとめる
 const std = @import("std");
 const syn = @import("synth.zig");
+const Film = @import("film.zig").Film;
 const rate = syn.rate;
 
 pub const Bus = struct {
@@ -51,6 +52,7 @@ pub const Mixer = struct {
     seconds: f64,
     music: Bus,
     fx: Bus,
+    track: ?Bus = null, // music.mp3
 
     pub fn init(a: std.mem.Allocator, seconds: f64) Mixer {
         var m: Mixer = .{ .a = a, .synth = .{ .a = a }, .seconds = seconds, .music = undefined, .fx = undefined };
@@ -65,6 +67,92 @@ pub const Mixer = struct {
         @memset(b.l, 0);
         @memset(b.r, 0);
         return b;
+    }
+
+    /// 用意した曲を pieces のとおりに並べる。継ぎ目は 60 ms だけ重ねる。
+    pub fn pieces(m: *Mixer, list: []const Film.Piece) Bus {
+        const out = m.bus();
+        const tr = m.track orelse return out;
+        const join = 0.06;
+        for (list, 0..) |p, k| {
+            const to = (if (k + 1 < list.len) list[k + 1].at else m.seconds) + join;
+            const at: usize = @intFromFloat(p.at * rate);
+            const from: usize = @intFromFloat(p.from * rate);
+            const n = @min(@as(usize, @intFromFloat((to - p.at) * rate)), out.l.len - at, tr.l.len -| from);
+            for (0..n) |i| {
+                const in = if (k == 0) 1 else @min(1, time(i) / join);
+                const g: f32 = @floatCast(@min(in, @min(1, time(n - i) / join)));
+                out.l[at + i] += tr.l[from + i] * g;
+                out.r[at + i] += tr.r[from + i] * g;
+            }
+        }
+        return out;
+    }
+
+    pub const Phrase = struct { from: f64, to: f64, deep: f64 = 0 };
+    pub const Mix = struct { all: []f32, voice: []f32, rest: []f32 };
+
+    /// 文ごとに声の大きさを揃え、文ごとに決めた量だけ曲と効果音を下げて重ねる
+    pub fn blend(m: *Mixer, voice: []const f32, phrases: []const Phrase) Mix {
+        const n = m.music.l.len;
+        const speech = alloc(m.a, n);
+        @memset(speech, 0);
+        const v = voice[0..@min(n, voice.len)];
+        const g: f32 = @floatCast(gain(-19) / syn.rms(v));
+        for (speech[0..v.len], v) |*o, x| o.* = x * g;
+
+        const loud = m.a.alloc(f64, phrases.len) catch @panic("メモリ不足");
+        for (loud, phrases) |*o, p| o.* = active(speech[index(p.from, n)..index(p.to, n)]);
+        const sorted = m.a.dupe(f64, loud) catch @panic("メモリ不足");
+        std.mem.sort(f64, sorted, {}, std.sort.asc(f64));
+        const h = sorted.len / 2;
+        const usual = (sorted[h] + sorted[(sorted.len - 1) / 2]) / 2 * 1.12;
+
+        const lift = alloc(m.a, n);
+        const deep = alloc(m.a, n);
+        @memset(lift, 1);
+        @memset(deep, 0);
+        for (phrases, loud) |p, x| {
+            @memset(lift[index(p.from, n)..index(p.to, n)], @floatCast(std.math.clamp(usual / x, 0.8, 1.5)));
+            @memset(deep[index(p.from, n)..index(p.to, n)], @floatCast(p.deep));
+        }
+        average(m.a, lift, rate / 50);
+        for (speech, lift) |*o, x| o.* *= x;
+
+        const on = alloc(m.a, n);
+        for (on, speech) |*o, x| o.* = @abs(x);
+        average(m.a, on, rate / 4);
+        const duck_m = alloc(m.a, n);
+        const duck_f = alloc(m.a, n);
+        for (on, deep, duck_m, duck_f) |x, d, *dm, *df| {
+            const e = std.math.clamp((x - 0.010) / 0.040, 0, 1);
+            dm.* = std.math.clamp(1 - (0.32 + d) * e, 0, 1);
+            df.* = std.math.clamp(1 - (0.45 + d) * e, 0, 1);
+        }
+        average(m.a, duck_m, rate * 3 / 10);
+        average(m.a, duck_f, rate * 3 / 10);
+
+        const out: Mix = .{ .all = alloc(m.a, 2 * n), .voice = speech, .rest = alloc(m.a, 2 * n) };
+        for (0..n) |i| {
+            out.rest[2 * i] = m.music.l[i] * duck_m[i] + m.fx.l[i] * 1.4 * duck_f[i];
+            out.rest[2 * i + 1] = m.music.r[i] * duck_m[i] + m.fx.r[i] * 1.4 * duck_f[i];
+            out.all[2 * i] = speech[i] + out.rest[2 * i];
+            out.all[2 * i + 1] = speech[i] + out.rest[2 * i + 1];
+        }
+        return out;
+    }
+
+    /// p のあいだ、声がほかの音より何 dB 大きいか
+    pub fn clarity(x: Mix, p: Phrase) f64 {
+        const a = index(p.from, x.voice.len);
+        const b = index(p.to, x.voice.len);
+        const limit = 0.05 * syn.peak(x.voice);
+        var i = a;
+        while (i < b and @abs(x.voice[i]) <= limit) i += 1;
+        var j = b;
+        while (j > i and @abs(x.voice[j - 1]) <= limit) j -= 1;
+        if (i == j) return 0;
+        return 20 * @log10(syn.rms(x.voice[i..j]) / syn.rms(x.rest[2 * i .. 2 * j]));
     }
 
     /// 声が出ているあいだは曲と効果音を少し下げて重ねる。返すのは左右交互に並んだ波形。
@@ -87,6 +175,26 @@ pub const Mixer = struct {
         return out;
     }
 };
+
+/// 鳴っているところだけの大きさ
+fn active(y: []const f32) f64 {
+    const limit = 0.1 * syn.peak(y);
+    var sum: f64 = 0;
+    var n: f64 = 0;
+    for (y) |v| if (@abs(v) > limit) {
+        sum += @as(f64, v) * v;
+        n += 1;
+    };
+    return @max(1e-7, @sqrt(sum / @max(1, n)));
+}
+
+fn index(t: f64, n: usize) usize {
+    return @min(n, @as(usize, @intFromFloat(@max(0, t) * rate)));
+}
+
+fn time(i: usize) f64 {
+    return @as(f64, @floatFromInt(i)) / rate;
+}
 
 fn alloc(a: std.mem.Allocator, n: usize) []f32 {
     return a.alloc(f32, n) catch @panic("メモリ不足");

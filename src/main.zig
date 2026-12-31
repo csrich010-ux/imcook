@@ -11,8 +11,9 @@ const usage =
     \\
     \\  setup     Blender と必要なライブラリを入れる
     \\  render    コマを描く（途中で止めても続きから）
+    \\  sound     音と字幕だけ作る（out/mix.wav と out/captions.ass）
     \\  film      音と字幕を付けて mp4 にする
-    \\  all       上の 3 つを順番に
+    \\  all       setup、render、film を順番に
     \\
     \\  --quick     下見用。小さく粗く、4 コマに 1 枚だけ描く
     \\  --procs N   Blender を同時にいくつ動かすか（省略時は VRAM で決める）
@@ -42,10 +43,11 @@ pub fn main(init: std.process.Init) !void {
         } else return say("知らないオプションです: {s}\n\n{s}", .{ args[i], usage });
     }
 
-    const Command = enum { setup, render, film, all };
+    const Command = enum { setup, render, sound, film, all };
     const cmd = std.meta.stringToEnum(Command, args[1]) orelse return say("知らないコマンドです: {s}\n\n{s}", .{ args[1], usage });
     if (cmd == .setup or cmd == .all) try setup.run(c);
     if (cmd == .render or cmd == .all) try render.run(c, opt);
+    if (cmd == .sound) _ = try movie.sound(c);
     if (cmd == .film or cmd == .all) try movie.run(c, opt.quick);
 }
 
@@ -53,4 +55,5 @@ test {
     _ = @import("render.zig");
     _ = @import("voice.zig");
     _ = @import("text.zig");
+    _ = @import("check.zig");
 }
