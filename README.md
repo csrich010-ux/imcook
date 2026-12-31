@@ -12,6 +12,19 @@
 
 レンダリングは Blender、最後のエンコードは FFmpeg。それ以外の、準備、コマの割り振り、曲、効果音、声の位置合わせ、字幕は Zig で書いています。
 
+## 動画
+
+作った動画は [Releases](https://github.com/csrich010-ux/imcook/releases/tag/videos) にまとめて置いています。
+
+| | 題名 | |
+|---|---|---|
+| 14 | [年越しそばを1本も切らさず食べる方法](https://github.com/csrich010-ux/imcook/releases/download/videos/EP14_toshikoshi-soba.mp4) | |
+| 15 | [プリンを限界まで大きくする方法](https://github.com/csrich010-ux/imcook/releases/download/videos/EP15_purin.mp4) | [YouTube](https://www.youtube.com/shorts/urT8vt1w4Vo) |
+| 16 | [回転寿司を限界まで速くする方法](https://github.com/csrich010-ux/imcook/releases/download/videos/EP16_kaiten-sushi.mp4) | [YouTube](https://www.youtube.com/shorts/tyvj7q9bp2Q) |
+| 17 | [たこ焼きを限界まで増やす方法](https://github.com/csrich010-ux/imcook/releases/download/videos/EP17_takoyaki.mp4) | [YouTube](https://www.youtube.com/shorts/NsT4IVFW1fE) |
+| 18 | [おせちを限界まで開ける方法](https://github.com/csrich010-ux/imcook/releases/download/videos/EP18_osechi.mp4) | |
+| 19 | [夢に出る天ぷらの揚げ方](https://github.com/csrich010-ux/imcook/releases/download/videos/EP19_tempura.mp4) | |
+
 ## 使い方
 
 Colab なら、上のボタンから開いて GPU を選び、セルを順に実行するだけです。
@@ -67,6 +80,6 @@ episodes/osechi/     この話だけのもの
 
 コードは [MIT](LICENSE) です。
 
-キャラクターはチャンネルのマスコットなので、MIT には含めません。手元で動かしたり、仕組みを調べたりするのは自由ですが、キャラクターを使った作品の公開や、データの再配布はしないでください。声も同じ扱いです。声は ElevenLabs の合成音声です。
+キャラクターはチャンネルのマスコットなので、MIT には含めません。手元で動かしたり、仕組みを調べたりするのは自由ですが、キャラクターを使った作品の公開や、データの再配布はしないでください。声と、Releases に置いた動画も同じ扱いです。声は ElevenLabs の合成音声です。
 
 字幕の書体は [BIZ UDGothic](https://github.com/googlefonts/morisawa-biz-ud-gothic)（[SIL OFL 1.1](fonts/OFL.txt)）です。
