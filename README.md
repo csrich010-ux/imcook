@@ -7,6 +7,7 @@
 | 話 | 内容 |
 |---|---|
 | [osechi](episodes/osechi) | 重箱を一段開けるたびに、次元が一つ上がるおせち |
+| [currypan](episodes/currypan) | 汁が飛ばないように工夫しつづけるカレーうどん。シーンと声はまだ |
 
 ![osechi](episodes/osechi/sheet.jpg)
 
@@ -27,6 +28,7 @@
 | 20 | [お餅を限界まで伸ばす方法](https://github.com/csrich010-ux/imcook/releases/download/videos/EP20_mochi.mp4) | |
 | 21 | [ピザ生地を限界まで回す方法](https://github.com/csrich010-ux/imcook/releases/download/videos/EP21_pizza.mp4) | |
 | 22 | [おにぎりを絶対に転がさない方法](https://github.com/csrich010-ux/imcook/releases/download/videos/EP22_onigiri.mp4) | |
+| 23 | [カレーうどんを絶対に飛ばさない方法](https://github.com/csrich010-ux/imcook/releases/download/videos/EP23_currypan.mp4) | |
 
 ## 使い方
 
@@ -53,7 +55,11 @@ src/                 どの話でも使うもの
   synth.zig          楽器と効果音
   mixer.zig          声・曲・効果音をまとめる
   voice.zig          録った声をカットに合わせて並べる
+  flow.zig           同じことを、行を切らずにやる
+  loudness.zig       音量を測って -14 LUFS に揃える
   text.zig           題字と字幕
+  channel.zig        チャンネルの画面。黒い帯の題字と、数字の札
+  check.zig          できた動画の確認。コマの数、黒、止まり、声の埋もれ
 episodes/osechi/     この話だけのもの
   film.zon           台本。セリフ、読み、時刻、カット割り
   episode.zig        曲と効果音の譜面
@@ -69,12 +75,14 @@ episodes/osechi/     この話だけのもの
 4. `episode.zig` の `score` に曲と効果音を書く
 5. 声は通しで一回読んで `voice.mp3` に置く。無音のところで切って、字幕の時刻に合わせて並べるので、行と行の間は少し長めに空ける。ファイルが無ければ声なしで作る
 
+`film.zon` に `.layout = .channel` と書くと、上に黒い題字の帯が付いた、いまのチャンネルの形になります。絵は 1080x1200 で描きます。文ごとに `rec`（録音の中での時刻）を書いておくと、声を細かく切らずに並べて、字幕のほうを声に合わせます。どちらも `currypan` で使っています。
+
 字幕は、ショートの画面で右のボタンと下の説明文に重ならない位置に出ます。
 
 ## 知っておいてほしいこと
 
 - 動かしてみたのは Google Cloud の L4（Ubuntu 22.04）だけです。Colab のノートブックは、まだ通しで試せていません。Windows と Mac では動きません。
-- チャンネルに出す動画とは、曲と効果音が違います。あちらは配布できない素材を使っているので、こちらは作り直しました。
+- チャンネルに出す動画とは、曲が違います（osechi は効果音も）。あちらは配布できない素材を使っているので、こちらは作り直しました。
 - `scenes` のシーンは出来上がったデータです。組み立てに使った Blender 用のスクリプトは入っていません。
 - `--quick` のときだけ、画質を下げるために Blender へ Python を 1 行渡しています。
 - Zig は 0.17.1 で書いています。ほかのバージョンでは通らないと思います。

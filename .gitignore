@@ -7,3 +7,5 @@ out/
 *.pem
 *credentials*.json
 *.blend1
+episodes/*/music.*
+episodes/*/*.f32
