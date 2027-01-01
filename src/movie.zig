@@ -104,7 +104,7 @@ pub fn run(c: sys.Ctx, quick: bool) !void {
         "-b:a",        "256k",                       "-ar",              "48000",
         "-movflags",   "+faststart",                 out,
     });
-    try check.picture(c, out);
+    try check.picture(c, out, quick);
     say("{s}（{d:.0} 秒）", .{ out, c.seconds() - start });
 }
 

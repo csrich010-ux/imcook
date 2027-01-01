@@ -25,15 +25,17 @@ const w = 54;
 const h = 96;
 
 /// 仕上がった mp4 を小さく読み直して、コマの数、真っ黒、止まった絵を探す
-pub fn picture(c: sys.Ctx, path: []const u8) !void {
+pub fn picture(c: sys.Ctx, path: []const u8, quick: bool) !void {
     const tmp = "out/tmp.gray";
     try c.run(&.{ "ffmpeg", "-v", "error", "-y", "-i", path, "-vf", std.fmt.comptimePrint("scale={d}:{d}:flags=area,format=gray", .{ w, h }), "-f", "rawvideo", tmp });
     const r = inspect(try c.read(tmp));
     const total = comptime film.frames();
-    if (r.frames != total) say("コマの数が違います: {d}（{d} のはず）", .{ r.frames, total });
+    // 下見は 4 コマに 1 枚なので、終わりが少し欠けることがある
+    const whole = r.frames == total or (quick and r.frames < total and r.frames + 4 > total);
+    if (!whole) say("コマの数が違います: {d}（{d} のはず）", .{ r.frames, total });
     if (r.black) |n| say("真っ黒なコマがあります: {d}", .{n});
     if (r.still) |n| say("半秒以上止まっています: {d} コマ目から", .{n});
-    if (r.frames == total and r.black == null and r.still == null) say("絵は {d} コマ、黒も止まりもありません", .{r.frames});
+    if (whole and r.black == null and r.still == null) say("絵は {d} コマ、黒も止まりもありません", .{r.frames});
 }
 
 const Report = struct { frames: usize, black: ?usize = null, still: ?usize = null };
