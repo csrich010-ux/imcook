@@ -7,7 +7,7 @@
 | 話 | 内容 |
 |---|---|
 | [osechi](episodes/osechi) | 重箱を一段開けるたびに、次元が一つ上がるおせち |
-| [currypan](episodes/currypan) | 汁が飛ばないように工夫しつづけるカレーうどん。シーンと声はまだ |
+| [currypan](episodes/currypan) | 汁が飛ばないように工夫しつづけるカレーうどん |
 
 ![osechi](episodes/osechi/sheet.jpg)
 
