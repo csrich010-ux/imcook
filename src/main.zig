@@ -17,6 +17,7 @@ const usage =
     \\
     \\  --quick     下見用。小さく粗く、4 コマに 1 枚だけ描く
     \\  --procs N   Blender を同時にいくつ動かすか（省略時は VRAM で決める）
+    \\  --samples N 1 コマの粗さ。減らすと、そのぶん速い（省略時はシーンの設定）
     \\  --scene S   そのシーンだけ描く（scenes/ のファイル名）
     \\
 ;
@@ -36,6 +37,9 @@ pub fn main(init: std.process.Init) !void {
             opt.quick = true;
         } else if (std.mem.eql(u8, args[i], "--procs")) {
             opt.procs = std.fmt.parseInt(usize, value orelse "", 10) catch return say("--procs には数を付けてください", .{});
+            i += 1;
+        } else if (std.mem.eql(u8, args[i], "--samples")) {
+            opt.samples = std.fmt.parseInt(usize, value orelse "", 10) catch return say("--samples には数を付けてください", .{});
             i += 1;
         } else if (std.mem.eql(u8, args[i], "--scene")) {
             opt.scene = value orelse return say("--scene にはシーン名を付けてください", .{});

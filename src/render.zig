@@ -7,7 +7,7 @@ const setup = @import("setup.zig");
 const Io = std.Io;
 const say = sys.say;
 
-pub const Options = struct { quick: bool = false, procs: usize = 0, scene: ?[]const u8 = null };
+pub const Options = struct { quick: bool = false, procs: usize = 0, samples: usize = 0, scene: ?[]const u8 = null };
 pub const quick_step = 4;
 
 const Job = struct { scene: []const u8, frames: []const u32 };
@@ -26,9 +26,10 @@ pub fn run(c: sys.Ctx, opt: Options) !void {
     }
     const dir = folder(opt.quick);
     try c.mkdir(dir);
+    try setup.driver(c);
     const vram = gpuMemory(c);
-    const device: []const u8 = if (vram == 0) "CPU" else if (hasOptix(c)) "OPTIX" else "CUDA";
-    const procs = if (opt.procs > 0) opt.procs else std.math.clamp(vram / 7000, 1, 3);
+    const device: []const u8 = if (vram == 0) "CPU" else if (setup.hasOptix(c)) "OPTIX" else "CUDA";
+    const procs = if (opt.procs > 0) opt.procs else std.math.clamp(vram / 11000, 1, 2);
     if (vram == 0) say("GPU が見つかりません。CPU で描くと何日もかかります", .{});
 
     const start = c.seconds();
@@ -40,7 +41,7 @@ pub fn run(c: sys.Ctx, opt: Options) !void {
         for (jobs) |j| n += j.frames.len;
         say("残り {d} コマ、{s}、Blender {d} 個", .{ n, device, @min(procs, jobs.len) });
 
-        var q: Queue = .{ .c = c, .jobs = jobs, .dir = dir, .device = device, .quick = opt.quick };
+        var q: Queue = .{ .c = c, .jobs = jobs, .dir = dir, .device = device, .quick = opt.quick, .samples = opt.samples };
         const threads = try c.a.alloc(std.Thread, @min(procs, jobs.len));
         for (threads) |*t| t.* = try std.Thread.spawn(.{}, Queue.work, .{&q});
         for (threads) |t| t.join();
@@ -59,6 +60,7 @@ const Queue = struct {
     dir: []const u8,
     device: []const u8,
     quick: bool,
+    samples: usize,
     next: std.atomic.Value(usize) = .init(0),
 
     fn work(q: *Queue) void {
@@ -84,14 +86,16 @@ const Queue = struct {
 
         var argv: std.ArrayList([]const u8) = .empty;
         try argv.appendSlice(c.a, &.{ setup.blender(c), "-b", "--factory-startup", scene, "-o", out, "-F", "PNG", "-x", "1" });
-        // 本番の設定は .blend に入っている。下見のときだけ上書きする
-        if (q.quick) try argv.appendSlice(c.a, &.{ "--python-expr", "import bpy; s = bpy.context.scene; s.render.resolution_percentage = 40; s.cycles.samples = 12" });
-        try argv.appendSlice(c.a, &.{ "-f", list.items, "--", "--cycles-device", q.device });
+        // 本番の設定は .blend に入っている。下見のときと、粗さを指定したときだけ上書きする
+        const small = if (q.quick) "; s.render.resolution_percentage = 40; s.cycles.samples = 12" else "";
+        const samples = if (q.samples > 0) c.fmt("; s.cycles.samples = {d}", .{q.samples}) else "";
+        try argv.appendSlice(c.a, &.{ "--python-exit-code", "1", "--python-expr", c.fmt("{s}{s}{s}", .{ setup.useDevice(c, q.device), small, samples }) });
+        try argv.appendSlice(c.a, &.{ "-f", list.items });
 
         try c.mkdir("out/" ++ name ++ "/log");
         const log = try Io.Dir.cwd().createFile(c.io, c.fmt("out/" ++ name ++ "/log/{s}-{d}.txt", .{ j.scene, j.frames[0] }), .{});
         defer log.close(c.io);
-        var child = try std.process.spawn(c.io, .{ .argv = argv.items, .stdin = .ignore, .stdout = .{ .file = log }, .stderr = .{ .file = log } });
+        var child = try std.process.spawn(c.io, .{ .argv = argv.items, .stdin = .ignore, .stdout = .{ .file = log }, .stderr = .{ .file = log }, .environ_map = c.env });
         if (!(try child.wait(c.io)).success()) return error.BlenderFailed;
     }
 };
@@ -141,16 +145,6 @@ fn gpuMemory(c: sys.Ctx) usize {
     const s = c.capture(&.{ "nvidia-smi", "--query-gpu=memory.total", "--format=csv,noheader,nounits" }) orelse return 0;
     var it = std.mem.tokenizeAny(u8, s, "\r\n ");
     return std.fmt.parseInt(usize, it.next() orelse return 0, 10) catch 0;
-}
-
-/// クラウドのマシンは OptiX だけ抜けていることがある
-fn hasOptix(c: sys.Ctx) bool {
-    var it = std.mem.tokenizeScalar(u8, c.env.get("LD_LIBRARY_PATH") orelse "", ':');
-    while (it.next()) |d| if (c.exists(c.fmt("{s}/libnvoptix.so.1", .{d}))) return true;
-    for ([_][]const u8{ "/usr/lib/x86_64-linux-gnu", "/usr/lib64-nvidia", "/usr/lib64" }) |d| {
-        if (c.exists(c.fmt("{s}/libnvoptix.so.1", .{d}))) return true;
-    }
-    return false;
 }
 
 test "plan はコマを落とさない" {

@@ -39,7 +39,7 @@ pub const Ctx = struct {
 
     /// 出力を受け取る。コマンドが無い、失敗した場合は null。
     pub fn capture(c: Ctx, argv: []const []const u8) ?[]const u8 {
-        const r = std.process.run(c.a, c.io, .{ .argv = argv }) catch return null;
+        const r = std.process.run(c.a, c.io, .{ .argv = argv, .environ_map = c.env }) catch return null;
         return if (r.term.success()) r.stdout else null;
     }
 
