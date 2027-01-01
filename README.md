@@ -29,6 +29,7 @@
 | 21 | [ピザ生地を限界まで回す方法](https://github.com/csrich010-ux/imcook/releases/download/videos/EP21_pizza.mp4) | |
 | 22 | [おにぎりを絶対に転がさない方法](https://github.com/csrich010-ux/imcook/releases/download/videos/EP22_onigiri.mp4) | |
 | 23 | [カレーうどんを絶対に飛ばさない方法](https://github.com/csrich010-ux/imcook/releases/download/videos/EP23_currypan.mp4) | |
+| 24 | [プリンを絶対に守る最新の冷蔵庫](https://github.com/csrich010-ux/imcook/releases/download/videos/EP24_reizoko.mp4) | |
 
 ## 使い方
 
