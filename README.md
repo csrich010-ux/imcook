@@ -4,6 +4,35 @@
 
 [IM COOK](https://www.youtube.com/@imcookyoutube) は、コック帽のキャラクターが料理を限界までやってしまうショート動画のチャンネルです。ここには、その動画を作る道具と、話ごとのデータを置いています。
 
+## 動画
+
+題名を押すと YouTube で見られます。番号は出した順です。
+
+| | 題名 |
+|---|---|
+| 1 | [卵をひっくり返すのが面倒だっただけなのに…](https://www.youtube.com/shorts/hmY19j8JWGQ) |
+| 2 | [刺身づくりを自動化した結果…](https://www.youtube.com/shorts/z4TMqInQgDQ) |
+| 3 | [チーズが切れないので、クレーンを呼びました](https://www.youtube.com/shorts/7C32PEIJr9A) |
+| 4 | [唐揚げをすぐ食べたいだけなのに…](https://www.youtube.com/shorts/6WQ8hDRyZ-8) |
+| 5 | [サクサクを極めたエビフライの末路](https://www.youtube.com/shorts/lLqHZQiiHQc) |
+| 6 | [ポテトを完璧にしようとした結果…](https://www.youtube.com/shorts/NtiYWJtc2aM) |
+| 7 | [一皿で、実力を証明する。海老のビスクパスタ](https://www.youtube.com/shorts/EemoTqYA1kQ) |
+| 8 | [チャーハンを一粒もこぼさない方法](https://www.youtube.com/shorts/ZIuVUz4Hpho) |
+| 9 | [黄身を割らない方法](https://www.youtube.com/shorts/jCbZfLYU1YA) |
+| 10 | [寿司を絶対に乾かさずに運ぶ方法](https://www.youtube.com/shorts/cIOticmFTwY) |
+| 11 | [流しそうめんを1本も逃さずキャッチする方法](https://www.youtube.com/shorts/CdFA85Z8tqY) |
+| 12 | [巨大な綿あめを絶対に溶かさず運ぶ方法](https://www.youtube.com/shorts/-K9dCz8uWGE) |
+| 13 | [ハンバーガーを具材1つも落とさず食べる方法](https://www.youtube.com/shorts/OkpiPEElZWg) |
+| 14 | [プリンを1ミリも崩さず皿に出す方法](https://www.youtube.com/shorts/KSxQmCuuFXs) |
+| 15 | [プリンを限界まで大きくする方法](https://www.youtube.com/shorts/urT8vt1w4Vo) |
+| 16 | [たこ焼きを限界まで増やす方法](https://www.youtube.com/shorts/NsT4IVFW1fE) |
+| 17 | [回転寿司を限界まで速くする方法](https://www.youtube.com/shorts/tyvj7q9bp2Q) |
+| 18 | [年越しそばを1本も切らさず食べる方法](https://www.youtube.com/shorts/4_m_HL8zb_Y) |
+| 19 | [おせちを限界まで開ける方法](https://www.youtube.com/shorts/HPH9kEOVSmg) |
+| 20 | [夢に出る天ぷらの揚げ方](https://www.youtube.com/shorts/_hbLqjGieQs) |
+
+## 動画を作る道具
+
 | 話 | 内容 |
 |---|---|
 | [osechi](episodes/osechi) | 重箱を一段開けるたびに、次元が一つ上がるおせち |
@@ -11,33 +40,6 @@
 ![osechi](episodes/osechi/sheet.jpg)
 
 レンダリングは Blender、最後のエンコードは FFmpeg。それ以外の、準備、コマの割り振り、曲、効果音、声の位置合わせ、字幕は Zig で書いています。
-
-## 動画
-
-番号は YouTube に出した順です。15 からは動画も [Releases](https://github.com/csrich010-ux/imcook/releases/tag/videos) に置いています。まだ出していない話は載せていません。
-
-| | 題名 | 動画 | 台本 |
-|---|---|---|---|
-| 1 | [卵をひっくり返すのが面倒だっただけなのに…](https://www.youtube.com/shorts/hmY19j8JWGQ) |  |  |
-| 2 | [刺身づくりを自動化した結果…](https://www.youtube.com/shorts/z4TMqInQgDQ) |  |  |
-| 3 | [チーズが切れないので、クレーンを呼びました](https://www.youtube.com/shorts/7C32PEIJr9A) |  |  |
-| 4 | [唐揚げをすぐ食べたいだけなのに…](https://www.youtube.com/shorts/6WQ8hDRyZ-8) |  |  |
-| 5 | [サクサクを極めたエビフライの末路](https://www.youtube.com/shorts/lLqHZQiiHQc) |  |  |
-| 6 | [ポテトを完璧にしようとした結果…](https://www.youtube.com/shorts/NtiYWJtc2aM) |  |  |
-| 7 | [一皿で、実力を証明する。海老のビスクパスタ](https://www.youtube.com/shorts/EemoTqYA1kQ) |  |  |
-| 8 | [チャーハンを一粒もこぼさない方法](https://www.youtube.com/shorts/ZIuVUz4Hpho) |  |  |
-| 9 | [黄身を割らない方法](https://www.youtube.com/shorts/jCbZfLYU1YA) |  | [台本](scenarios/EP09_kimi.md) |
-| 10 | [寿司を絶対に乾かさずに運ぶ方法](https://www.youtube.com/shorts/cIOticmFTwY) |  | [台本](scenarios/EP10_sushi.md) |
-| 11 | [流しそうめんを1本も逃さずキャッチする方法](https://www.youtube.com/shorts/CdFA85Z8tqY) |  | [台本](scenarios/EP11_nagashi-somen.md) |
-| 12 | [巨大な綿あめを絶対に溶かさず運ぶ方法](https://www.youtube.com/shorts/-K9dCz8uWGE) |  |  |
-| 13 | [ハンバーガーを具材1つも落とさず食べる方法](https://www.youtube.com/shorts/OkpiPEElZWg) |  | [台本](scenarios/EP13_burger.md) |
-| 14 | [プリンを1ミリも崩さず皿に出す方法](https://www.youtube.com/shorts/KSxQmCuuFXs) |  | [台本](scenarios/EP14_puchin.md) |
-| 15 | [プリンを限界まで大きくする方法](https://www.youtube.com/shorts/urT8vt1w4Vo) | [mp4](https://github.com/csrich010-ux/imcook/releases/download/videos/EP15_purin.mp4) |  |
-| 16 | [たこ焼きを限界まで増やす方法](https://www.youtube.com/shorts/NsT4IVFW1fE) | [mp4](https://github.com/csrich010-ux/imcook/releases/download/videos/EP16_takoyaki.mp4) |  |
-| 17 | [回転寿司を限界まで速くする方法](https://www.youtube.com/shorts/tyvj7q9bp2Q) | [mp4](https://github.com/csrich010-ux/imcook/releases/download/videos/EP17_kaiten-sushi.mp4) |  |
-| 18 | [年越しそばを1本も切らさず食べる方法](https://www.youtube.com/shorts/4_m_HL8zb_Y) | [mp4](https://github.com/csrich010-ux/imcook/releases/download/videos/EP18_toshikoshi-soba.mp4) |  |
-| 19 | [おせちを限界まで開ける方法](https://www.youtube.com/shorts/HPH9kEOVSmg) | [mp4](https://github.com/csrich010-ux/imcook/releases/download/videos/EP19_osechi.mp4) |  |
-| 20 | [夢に出る天ぷらの揚げ方](https://www.youtube.com/shorts/_hbLqjGieQs) | [mp4](https://github.com/csrich010-ux/imcook/releases/download/videos/EP20_tempura.mp4) |  |
 
 ## 使い方
 
@@ -87,7 +89,6 @@ episodes/osechi/     この話だけのもの
   episode.zig        曲と効果音の譜面
   scenes/*.blend     絵
   voice.mp3          声
-scenarios/           前に作った話の台本
 ```
 
 ## 新しい話を作る
@@ -105,6 +106,7 @@ scenarios/           前に作った話の台本
 ## 知っておいてほしいこと
 
 - 動かしてみた GPU は L4 だけです。Google Cloud（Ubuntu 22.04）と、Windows から `zig build colab` で借りた Colab で試しました。ブラウザのノートブックは同じことをするだけですが、まだ通しで試せていません。描くのは Windows と Mac ではできません。
+- `osechi` は 612 コマあります。L4 で、本番が 3 時間、`--quick` が 5 分でした。
 - Colab で 22 秒の話の下見を作ったときは、借りてから動画を受け取るまで 7 分でした。うち準備が 69 秒です。空きが無くて、借りるまでに 15 分待ちました。
 - チャンネルに出す動画とは、曲が違います（osechi は効果音も）。あちらは配布できない素材を使っているので、こちらは作り直しました。
 - `scenes` のシーンは出来上がったデータです。組み立てに使った Blender 用のスクリプトは入っていません。
@@ -115,6 +117,6 @@ scenarios/           前に作った話の台本
 
 コードは [MIT](LICENSE) です。
 
-キャラクターはチャンネルのマスコットなので、MIT には含めません。手元で動かしたり、仕組みを調べたりするのは自由ですが、キャラクターを使った作品の公開や、データの再配布はしないでください。声と、Releases に置いた動画も同じ扱いです。声は ElevenLabs の合成音声です。
+キャラクターはチャンネルのマスコットなので、MIT には含めません。手元で動かしたり、仕組みを調べたりするのは自由ですが、キャラクターを使った作品の公開や、データの再配布はしないでください。声も同じ扱いです。声は ElevenLabs の合成音声です。
 
 字幕の書体は [BIZ UDGothic](https://github.com/googlefonts/morisawa-biz-ud-gothic)（[SIL OFL 1.1](fonts/OFL.txt)）です。
