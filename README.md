@@ -32,17 +32,29 @@
 
 ## 使い方
 
-Colab なら、上のボタンから開いて GPU を選び、セルを順に実行するだけです。
+Colab なら、上のボタンから開いて GPU を選び、セルを 1 つ実行するだけです。準備から動画のダウンロードまで続けてやります。
+
+ブラウザを開かずに、手元の PC から Colab を使うこともできます。Zig 0.17.1 と [Colab CLI](https://github.com/googlecolab/google-colab-cli) を入れて、CLI で一度ログインしておけば、あとはこれだけです。
+
+```
+git clone --depth 1 https://github.com/csrich010-ux/imcook
+cd imcook
+zig build colab -- osechi --quick    # 下見
+zig build colab -- osechi            # 本番
+```
+
+GPU を借りて、必要なものを入れて、描いて、動画を `out/` に受け取って、GPU を返すところまでやります。空きが無ければ、借りられるまで待ちます。描くのは Colab の中で進むので、途中で線が切れても、同じコマンドで続きから受け取れます。Colab のコンピューティング ユニットを使うので、残りには気をつけてください。
 
 NVIDIA の GPU が載った Linux なら、こうします。
 
 ```
 git clone --depth 1 https://github.com/csrich010-ux/imcook
 cd imcook
-./start.sh osechi setup          # Zig と Blender を入れる。2 分くらい
 ./start.sh osechi all --quick    # 下見。out/osechi-quick.mp4
 ./start.sh osechi all            # 本番。out/osechi.mp4
 ```
+
+初回は Zig と Blender を自動で入れて、小さい絵を 1 枚描いて GPU が使えるかを確かめてから、本番に入ります。
 
 `osechi` のところが話の名前で、`episodes/` のフォルダ名と同じです。途中で止めても、同じコマンドで続きから描きます。ほかのオプションは `./start.sh osechi` で表示されます。
 
@@ -50,7 +62,8 @@ cd imcook
 
 ```
 src/                 どの話でも使うもの
-  setup.zig          Blender の用意
+  colab.zig          手元の PC から Colab を動かす
+  setup.zig          Blender の用意と、GPU の確認
   render.zig         コマを数個の Blender に割り振る
   synth.zig          楽器と効果音
   mixer.zig          声・曲・効果音をまとめる
@@ -81,10 +94,11 @@ episodes/osechi/     この話だけのもの
 
 ## 知っておいてほしいこと
 
-- 動かしてみたのは Google Cloud の L4（Ubuntu 22.04）だけです。Colab のノートブックは、まだ通しで試せていません。Windows と Mac では動きません。
+- 動かしてみた GPU は L4 だけです。Google Cloud（Ubuntu 22.04）と、Windows から `zig build colab` で借りた Colab で試しました。ブラウザのノートブックは同じことをするだけですが、まだ通しで試せていません。描くのは Windows と Mac ではできません。
+- Colab で `currypan` の下見を作ったときは、借りてから動画を受け取るまで 7 分でした。うち準備が 69 秒です。空きが無くて、借りるまでに 15 分待ちました。
 - チャンネルに出す動画とは、曲が違います（osechi は効果音も）。あちらは配布できない素材を使っているので、こちらは作り直しました。
 - `scenes` のシーンは出来上がったデータです。組み立てに使った Blender 用のスクリプトは入っていません。
-- `--quick` のときだけ、画質を下げるために Blender へ Python を 1 行渡しています。
+- Python を使うのは、Blender に GPU と画質を伝える 1 行と、`colab.zig` が Colab にコマンドを渡すための 3 行だけです。どちらも Python しか受け付けないためです。
 - Zig は 0.17.1 で書いています。ほかのバージョンでは通らないと思います。
 
 ## ライセンス
