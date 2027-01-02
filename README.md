@@ -2,7 +2,19 @@
 
 [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/csrich010-ux/imcook/blob/main/imcook.ipynb)
 
+![osechi を GPU なしで描いたコマ](docs/demo.gif)
+
 [IM COOK](https://www.youtube.com/@imcookyoutube) は、コック帽のキャラクターが料理を限界までやってしまうショート動画のチャンネルです。ここには、その動画を作る道具と、話ごとのデータを置いています。
+
+NVIDIA の GPU が載った Linux なら、これで下見の動画ができます。
+
+```
+git clone --depth 1 https://github.com/csrich010-ux/imcook
+cd imcook
+./start.sh osechi all --quick    # out/osechi-quick.mp4
+```
+
+上の GIF は、GPU の無いマシンで `./start.sh osechi render --quick` を途中まで回して、描けたコマ (1〜393) をそのままつないだものです。字幕と題字は入っていません。1 コマ 50 秒くらいかかりました。
 
 ## 動画
 
